@@ -1,0 +1,12 @@
+# Input list only, NOT a lock. Resolve exact mutually compatible releases and
+# hashes after reviewing PyTorch/advisories and target CPU platform.
+numpy
+Pillow
+torch
+torchvision
+safetensors
+scikit-learn
+adversarial-robustness-toolbox
+robustbench
+setuptools
+wheel

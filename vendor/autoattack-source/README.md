@@ -1,0 +1,1 @@
+Before building, replace this placeholder with a local git clone of https://github.com/fra31/auto-attack, checked out at the reviewed 40-character commit. Its .git directory is needed during offline installation so pip records verified VCS provenance. Do not commit the checkout.

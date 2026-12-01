@@ -1,0 +1,4 @@
+# Not a usable lock file. Replace this file with fully pinned and hash-verified
+# dependencies generated for the target platform after security review.
+# The Docker build contains an import gate and will fail until dependencies are
+# provided. AutoAttack is installed separately from a reviewed local git clone.

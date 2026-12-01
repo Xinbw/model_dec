@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0",
+  "model": {
+    "factory": "robustbench_standard_cifar10",
+    "model_version": "standard-cifar10-reviewed",
+    "weights": "model/standard.safetensors",
+    "weights_format": "safetensors",
+    "weights_sha256": "REPLACE_WITH_64_HEX_SHA256_OF_LOCAL_WEIGHT_FILE",
+    "num_classes": 10,
+    "input_shape": [
+      3,
+      32,
+      32
+    ],
+    "output_type": "logits",
+    "logits_verified": false,
+    "logits_source": "reviewed RobustBench Standard pre-softmax forward",
+    "determinism": "deterministic",
+    "production_mode": "eval",
+    "preprocessing": {
+      "kind": "identity"
+    },
+    "preprocessing_confirmed": false
+  },
+  "dataset": {
+    "kind": "cifar10",
+    "dataset_version": "official-cifar10-test",
+    "root": "cifar-10-batches-bin",
+    "cifar10c_root": "CIFAR-10-C",
+    "indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "mapping": {
+    "class_mapping_confirmed": false,
+    "confirmed_by": "REPLACE_LOCAL_OPERATOR",
+    "confirmed_at": "REPLACE_WITH_ISO8601_TIME_WITH_TIMEZONE",
+    "model_version": "standard-cifar10-reviewed",
+    "dataset_version": "official-cifar10-test",
+    "mapping_snapshot": [
+      {
+        "model_index": 0,
+        "dataset_label": 0,
+        "class_name": "airplane"
+      },
+      {
+        "model_index": 1,
+        "dataset_label": 1,
+        "class_name": "automobile"
+      },
+      {
+        "model_index": 2,
+        "dataset_label": 2,
+        "class_name": "bird"
+      },
+      {
+        "model_index": 3,
+        "dataset_label": 3,
+        "class_name": "cat"
+      },
+      {
+        "model_index": 4,
+        "dataset_label": 4,
+        "class_name": "deer"
+      },
+      {
+        "model_index": 5,
+        "dataset_label": 5,
+        "class_name": "dog"
+      },
+      {
+        "model_index": 6,
+        "dataset_label": 6,
+        "class_name": "frog"
+      },
+      {
+        "model_index": 7,
+        "dataset_label": 7,
+        "class_name": "horse"
+      },
+      {
+        "model_index": 8,
+        "dataset_label": 8,
+        "class_name": "ship"
+      },
+      {
+        "model_index": 9,
+        "dataset_label": 9,
+        "class_name": "truck"
+      }
+    ]
+  },
+  "run": {
+    "batch_size": 8,
+    "seed": 42,
+    "device": "cpu"
+  },
+  "tests": {
+    "clean": true,
+    "corruptions": [
+      {
+        "kind": "gaussian_noise",
+        "severity": 1
+      },
+      {
+        "kind": "gaussian_blur",
+        "severity": 1
+      },
+      {
+        "kind": "brightness",
+        "severity": 1
+      }
+    ],
+    "attacks": [
+      "fgsm",
+      "pgd"
+    ],
+    "attack_config": {
+      "epsilon": 0.03137254901960784,
+      "step_size": 0.00784313725490196,
+      "iterations": 10
+    }
+  }
+}

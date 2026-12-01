@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+jobs/
+wheelhouse/*
+!wheelhouse/README.md
+vendor/autoattack-source/*
+!vendor/autoattack-source/README.md
