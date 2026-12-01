@@ -120,12 +120,14 @@ def load_manifest(manifest_path: str | Path, root_dir: str | Path) -> list[dict[
 
 
 def read_image(path: str | Path, size: tuple[int, int] | None = None,
-               max_pixels: int = 16_000_000) -> np.ndarray:
+               max_pixels: int = 16_000_000, *, resize_mode: str = 'bilinear') -> np.ndarray:
     """Load RGB image as CHW float32 [0,1]; optional size is (height,width).
 
     Any resizing occurs before the attack's x in pixel space; record this choice.
     Never use this to alter a user's agreed production preprocessing silently.
     """
+    if resize_mode not in ('bilinear', 'bicubic'):
+        raise AdapterError('resize_mode must be bilinear or bicubic')
     try:
         with Image.open(path) as im:
             if im.width * im.height > max_pixels:
@@ -136,7 +138,8 @@ def read_image(path: str | Path, size: tuple[int, int] | None = None,
                     raise AdapterError('size must contain positive integer height,width')
                 if size[0] * size[1] > max_pixels:
                     raise AdapterError('requested image dimensions exceed limit')
-                im = im.resize((size[1], size[0]), Image.Resampling.BILINEAR)
+                interpolation = Image.Resampling.BILINEAR if resize_mode == 'bilinear' else Image.Resampling.BICUBIC
+                im = im.resize((size[1], size[0]), interpolation)
             arr = np.asarray(im, dtype=np.float32) / np.float32(255.0)
     except (OSError, Image.DecompressionBombError) as exc:
         raise AdapterError(f'cannot safely decode image: {path}') from exc
@@ -144,13 +147,13 @@ def read_image(path: str | Path, size: tuple[int, int] | None = None,
 
 
 def iter_image_batches(records: Sequence[Mapping[str, Any]], *, batch_size: int,
-                       size: tuple[int, int] | None = None):
+                       size: tuple[int, int] | None = None, resize_mode: str = 'bilinear'):
     """Yield ids, image batch and dataset labels; no implicit label remapping."""
     if isinstance(batch_size, bool) or not isinstance(batch_size, int) or batch_size < 1:
         raise AdapterError('batch_size must be a positive integer')
     for start in range(0, len(records), batch_size):
         chunk = records[start:start + batch_size]
-        images = [read_image(r['path'], size=size) for r in chunk]
+        images = [read_image(r['path'], size=size, resize_mode=resize_mode) for r in chunk]
         try:
             stacked = np.stack(images)
         except ValueError as exc:

@@ -145,6 +145,9 @@ def _predict(model: Any, arr: np.ndarray, num_classes: int, batch_size: int, dev
 def _dataset(root: Path, dataset: dict[str, Any], batch: int):
     kind = dataset.get('kind')
     size = dataset.get('image_size')
+    resize_mode = dataset.get('image_resize_mode', 'bilinear')
+    if resize_mode not in ('bilinear', 'bicubic'):
+        raise JobError('image_resize_mode must be bilinear or bicubic')
     if size is not None:
         if not isinstance(size, list) or len(size) != 2:
             raise JobError('image_size must be [height,width]')
@@ -157,7 +160,7 @@ def _dataset(root: Path, dataset: dict[str, Any], batch: int):
             raise JobError('manifest exceeds initial maximum of 10000 samples')
         batches = []
         loaded_bytes = 0
-        for item in iter_image_batches(records, batch_size=batch, size=size):
+        for item in iter_image_batches(records, batch_size=batch, size=size, resize_mode=resize_mode):
             loaded_bytes += item[1].nbytes
             if loaded_bytes > 512 * 1024 * 1024:
                 raise JobError('decoded dataset exceeds 512 MiB initial worker limit')
@@ -360,7 +363,7 @@ def evaluate_job(job: dict[str, Any], *, input_root: Path) -> dict[str, Any]:
             'determinism':model_cfg['determinism'], 'input_shape':model_cfg['input_shape'],
             'preprocessing':{'kind':model_cfg['preprocessing']['kind'],
                 'mean':model_cfg['preprocessing'].get('mean'), 'std':model_cfg['preprocessing'].get('std'),
-                'image_size':dataset.get('image_size'), 'resize_mode':'Pillow-BILINEAR' if dataset.get('image_size') else 'none'}},
+                'image_size':dataset.get('image_size'), 'resize_mode':('Pillow-' + dataset.get('image_resize_mode', 'bilinear').upper()) if dataset['kind'] == 'manifest' and dataset.get('image_size') else 'none'}},
         'dataset':{'name':dataset['kind'],'dataset_version':dataset['dataset_version'],'sample_count':len(labels),
             'indices_sha256':stable_hash(ids), 'dataset_sha256':dataset_fingerprint,
             'dataset_identity_schema':'image-manifest-v1' if dataset['kind']=='manifest' else 'cifar10-binary-file-v1'},
